@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<!-- saved from url=(0073)file:///C:/Users/Admin/Downloads/th_nghi_m_chuy_n_ng_c_a_b_n_a%20(2).html -->
+<html lang="vi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồ thị độ dịch chuyển – thời gian</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .experiment {
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 30px;
+            margin: 5px 0 10px;
+            color: #1e3a8a;
+        }
+
+        .instruction {
+            text-align: center;
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        /* THANH DI CHUYỂN */
+        .route-display {
+            width: 100%;
+            padding: 15px 20px;
+            margin: 15px 0 20px;
+            border-radius: 12px;
+            background: #eef5ff;
+            border: 1px solid #cbdcf5;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        #routeText {
+            display: inline-block;
+        }
+
+        /* KHU VỰC THÍ NGHIỆM */
+        .motion-scene {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: linear-gradient(#dff4ff,#f8fcff);
+            border: 1px solid #d5e2e8;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* ĐỊA ĐIỂM */
+        .place {
+            position: absolute;
+            bottom: 135px;
+            width: 130px;
+            height: 105px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            z-index: 5;
+            cursor: pointer;
+            transform: none !important;
+            transition: none !important;
+            user-select: none;
+            -webkit-user-select: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .place:hover,
+        .place:active,
+        .place:focus,
+        .place:focus-visible {
+            transform: none !important;
+            transition: none !important;
+            background: transparent;
+            outline: none;
+        }
+
+        .place .icon {
+            display: block;
+            width: 100%;
+            height: 65px;
+            font-size: 55px;
+            line-height: 65px;
+            transform: none !important;
+            transition: none !important;
+        }
+
+        .place:hover .icon,
+        .place:active .icon,
+        .place:focus .icon {
+            transform: none !important;
+            transition: none !important;
+        }
+
+        .place-name {
+            display: block;
+            width: 100%;
+            height: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 20px;
+            color: #1f2937;
+        }
+
+        .distance-label {
+            display: block;
+            width: 100%;
+            height: 18px;
+            font-size: 13px;
+            line-height: 18px;
+            color: #666;
+        }
+
+        /* VỊ TRÍ */
+        .house {
+            left: 5%;
+        }
+
+        .supermarket {
+            left: calc(80% - 65px);
+        }
+
+        .school {
+            left: calc(95% - 65px);
+        }
+
+        /* ĐƯỜNG */
+        .road {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 65px;
+            height: 65px;
+            background: #555;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .road-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 4px dashed #f4d94c;
+            transform: translateY(-50%);
+        }
+
+        /* XE */
+        #cyclist {
+            position: absolute;
+            left: 0%;
+            top: 3px;
+            font-size: 48px;
+            z-index: 10;
+            transform: translateX(-50%) scaleX(-1);
+            user-select: none;
+            pointer-events: none;
+        }
+
+        #cyclist.reverse {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* THANG ĐO */
+        .scale {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 25px;
+            height: 30px;
+            border-top: 3px solid #222;
+        }
+
+        .tick {
+            position: absolute;
+            top: -7px;
+            width: 3px;
+            height: 15px;
+            background: #222;
+        }
+
+        .tick span {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .t0 { left: 0%; }
+        .t200 { left: 20%; }
+        .t400 { left: 40%; }
+        .t600 { left: 60%; }
+        .t800 { left: 80%; }
+        .t1000 { left: 100%; }
+
+        /* BẢNG SỐ LIỆU */
+        .data-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .data-box {
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .data-box div {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .data-box strong {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        /* ĐỒ THỊ */
+        .graph-section {
+            margin-top: 30px;
+        }
+
+        .graph-section h2 {
+            text-align: center;
+            font-size: 21px;
+            color: #1e3a8a;
+        }
+
+        .graph-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        #graph {
+            display: block;
+            width: 1100px;
+            height: 550px;
+        }
+
+        /* RESET */
+        #reset {
+            display: block;
+            margin: 22px auto;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 9px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #reset:hover {
+            background: #cbd5e1;
+        }
+
+        /* GHI CHÚ */
+        .note {
+            padding: 14px;
+            border-radius: 10px;
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #92400e;
+        }
+
+        /* MOBILE */
+        @media (max-width: 700px) {
+            .motion-scene {
+                height: 380px;
+            }
+            .place {
+                width: 90px;
+            }
+            .place .icon {
+                font-size: 40px;
+            }
+            .data-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            #cyclist {
+                font-size: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="experiment">
+
+        <h1>Đồ thị độ dịch chuyển – thời gian</h1>
+
+        <p class="instruction">
+            Nhấn vào <b>Nhà</b>, <b>Siêu thị</b> hoặc <b>Trường học</b>
+            để chọn nơi muốn di chuyển đến.
+        </p>
+
+        <!-- THANH HIỂN THỊ HƯỚNG DI CHUYỂN -->
+        <div class="route-display">
+            <span id="routeText">Di chuyển từ Siêu thị → Nhà</span>
+        </div>
+
+        <div class="motion-scene">
+            <button class="place house" data-position="0">
+                <span class="icon">🏠</span>
+                <span class="place-name">Nhà</span>
+                <span class="distance-label">0 m</span>
+            </button>
+
+            <button class="place supermarket" data-position="800">
+                <span class="icon">🏪</span>
+                <span class="place-name">Siêu thị</span>
+                <span class="distance-label">800 m</span>
+            </button>
+
+            <button class="place school" data-position="1000">
+                <span class="icon">🏫</span>
+                <span class="place-name">Trường học</span>
+                <span class="distance-label">1000 m</span>
+            </button>
+
+            <div class="road">
+                <div class="road-line"></div>
+                <div id="cyclist" class="reverse" style="transition: left 6.66667s linear; left: 0%;">🚴</div>
+            </div>
+
+            <div class="scale">
+                <div class="tick t0"><span>0 m</span></div>
+                <div class="tick t200"><span>200 m</span></div>
+                <div class="tick t400"><span>400 m</span></div>
+                <div class="tick t600"><span>600 m</span></div>
+                <div class="tick t800"><span>800 m</span></div>
+                <div class="tick t1000"><span>1000 m</span></div>
+            </div>
+        </div>
+
+        <!-- BẢNG SỐ LIỆU -->
+        <div class="data-panel">
+            <div class="data-box">
+                <div>Vị trí hiện tại</div>
+                <strong id="currentPosition">Nhà</strong>
+            </div>
+
+            <div class="data-box">
+                <div>Quãng đường chặng này</div>
+                <strong id="totalDistance">800 m</strong>
+            </div>
+
+            <div class="data-box">
+                <div>Độ dịch chuyển chặng này</div>
+                <strong id="displacement">-800 m</strong>
+            </div>
+
+            <div class="data-box">
+                <div>Thời gian chặng này</div>
+                <strong id="totalTime">200.00 s</strong>
+            </div>
+
+            <div class="data-box">
+                <div>Tốc độ</div>
+                <strong id="speedValue">4.00 m/s</strong>
+            </div>
+
+            <div class="data-box">
+                <div>Vận tốc</div>
+                <strong id="velocityValue">-4.00 m/s</strong>
+            </div>
+        </div>
+
+        <!-- ĐỒ THỊ -->
+        <div class="graph-section">
+            <h2>Đồ thị độ dịch chuyển – thời gian</h2>
+            <div class="graph-wrapper">
+                <canvas id="graph" width="1100" height="550"></canvas>
+            </div>
+        </div>
+
+        <button id="reset">↺ ĐẶT LẠI</button>
+
+        <div class="note">
+            <b>Quy ước chiều:</b>
+            Nhà → Trường học là chiều dương (+).
+            <br>
+            Trường học → Siêu thị, Siêu thị → Nhà, Trường học → Nhà là chiều âm (−).
+        </div>
+
+    </div>
+
+    <script>
+        /* =====================================================
+           CÀI ĐẶT VẬT LÝ VÀ HOẠT HỌA
+           ===================================================== */
+        const PHYSICS_SPEED = 4; // 4 m/s
+        const ANIMATION_SPEED = 120;
+
+        /* =====================================================
+           ĐỊA ĐIỂM
+           ===================================================== */
+        const places = [
+            {
+                name: "Nhà",
+                position: 0,
+                element: document.querySelector(".house")
+            },
+            {
+                name: "Siêu thị",
+                position: 800,
+                element: document.querySelector(".supermarket")
+            },
+            {
+                name: "Trường học",
+                position: 1000,
+                element: document.querySelector(".school")
+            }
+        ];
+
+        /* =====================================================
+           TRẠNG THÁI HIỆN TẠI
+           ===================================================== */
+        let currentPosition = 0;
+        let currentPlaceName = "Nhà";
+
+        let currentDistance = 0;
+        let currentDisplacement = 0;
+        let currentTime = 0;
+        let currentSpeed = 0;
+        let currentVelocity = 0;
+        let moving = false;
+
+        /* =====================================================
+           ĐỒ THỊ
+           ===================================================== */
+        let graphPoints = [
+            {
+                time: 0,
+                displacement: 0
+            }
+        ];
+
+        /* =====================================================
+           DOM ELEMENTS
+           ===================================================== */
+        const cyclist = document.getElementById("cyclist");
+        const currentPositionText = document.getElementById("currentPosition");
+        const totalDistanceText = document.getElementById("totalDistance");
+        const displacementText = document.getElementById("displacement");
+        const totalTimeText = document.getElementById("totalTime");
+        const speedValue = document.getElementById("speedValue");
+        const velocityValue = document.getElementById("velocityValue");
+        const routeText = document.getElementById("routeText");
+        const resetButton = document.getElementById("reset");
+        const canvas = document.getElementById("graph");
+        const ctx = canvas.getContext("2d");
+
+        function positionToPercent(position) {
+            return position / 1000 * 100;
+        }
+
+        /* =====================================================
+           CẬP NHẬT SỐ LIỆU
+           ===================================================== */
+        function updateData() {
+            currentPositionText.textContent = currentPlaceName;
+            totalDistanceText.textContent = currentDistance + " m";
+
+            let displacementTextValue = currentDisplacement;
+            if (currentDisplacement > 0) {
+                displacementTextValue = "+" + currentDisplacement;
+            }
+            displacementText.textContent = displacementTextValue + " m";
+
+            totalTimeText.textContent = currentTime.toFixed(2) + " s";
+            speedValue.textContent = currentSpeed.toFixed(2) + " m/s";
+
+            let velocityTextValue = currentVelocity;
+            if (currentVelocity > 0) {
+                velocityTextValue = "+" + currentVelocity.toFixed(2);
+            } else {
+                velocityTextValue = currentVelocity.toFixed(2);
+            }
+            velocityValue.textContent = velocityTextValue + " m/s";
+        }
+
+        /* =====================================================
+           VẼ ĐỒ THỊ
+           ===================================================== */
+        function drawGraph() {
+            const width = 1100;
+            const height = 550;
+            const left = 80;
+            const right = 30;
+            const top = 30;
+            const bottom = 65;
+
+            canvas.width = width;
+            canvas.height = height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const maxTime = Math.max(500, Math.ceil(currentTime / 50) * 50);
+            const graphWidth = width - left - right;
+            const graphHeight = height - top - bottom;
+
+            function X(time) {
+                return left + time / maxTime * graphWidth;
+            }
+
+            function Y(displacement) {
+                return top + graphHeight / 2 - displacement / 1000 * (graphHeight / 2);
+            }
+
+            /* LƯỚI NGANG */
+            ctx.strokeStyle = "#d7d7d7";
+            ctx.lineWidth = 1;
+            for (let d = -1000; d <= 1000; d += 200) {
+                const y = Y(d);
+                ctx.beginPath();
+                ctx.moveTo(left, y);
+                ctx.lineTo(width - right, y);
+                ctx.stroke();
+            }
+
+            /* LƯỚI DỌC */
+            for (let t = 0; t <= maxTime; t += 50) {
+                const x = X(t);
+                ctx.beginPath();
+                ctx.moveTo(x, top);
+                ctx.lineTo(x, height - bottom);
+                ctx.stroke();
+            }
+
+            /* TRỤC Y */
+            ctx.strokeStyle = "#222";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(left, top);
+            ctx.lineTo(left, height - bottom);
+            ctx.stroke();
+
+            /* TRỤC X */
+            ctx.beginPath();
+            ctx.moveTo(left, Y(0));
+            ctx.lineTo(width - right, Y(0));
+            ctx.stroke();
+
+            /* SỐ TRỤC Y */
+            ctx.fillStyle = "#222";
+            ctx.font = "14px Arial";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            for (let d = -1000; d <= 1000; d += 200) {
+                ctx.fillText(d, left - 10, Y(d));
+            }
+
+            /* SỐ TRỤC X */
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            for (let t = 0; t <= maxTime; t += 50) {
+                ctx.fillText(t, X(t), height - bottom + 10);
+            }
+
+            /* TÊN TRỤC X */
+            ctx.font = "bold 16px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Thời gian t (s)", width / 2, height - 18);
+
+            /* TÊN TRỤC Y */
+            ctx.save();
+            ctx.translate(20, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText("Độ dịch chuyển d (m)", 0, 0);
+            ctx.restore();
+
+            /* ĐƯỜNG ĐỒ THỊ */
+            if (graphPoints.length > 1) {
+                ctx.strokeStyle = "#2457b8";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                graphPoints.forEach(function(point, index) {
+                    const x = X(point.time);
+                    const y = Y(point.displacement);
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                ctx.stroke();
+
+                /* CÁC ĐIỂM TRÊN ĐỒ THỊ */
+                ctx.fillStyle = "#2457b8";
+                graphPoints.forEach(function(point) {
+                    ctx.beginPath();
+                    ctx.arc(X(point.time), Y(point.displacement), 5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+        }
+
+        /* =====================================================
+           DI CHUYỂN ĐẾN ĐỊA ĐIỂM
+           ===================================================== */
+        function goToPlace(place) {
+            if (moving) return;
+            if (place.position === currentPosition) return;
+
+            moving = true;
+
+            const startPosition = currentPosition;
+            const startPlaceName = currentPlaceName;
+            const endPosition = place.position;
+            const endPlaceName = place.name;
+
+            routeText.textContent = "Di chuyển từ " + startPlaceName + " → " + endPlaceName;
+
+            const distance = Math.abs(endPosition - startPosition);
+            const signedDisplacement = endPosition - startPosition;
+            const travelTime = distance / PHYSICS_SPEED;
+            const speed = distance / travelTime;
+            const velocity = signedDisplacement / travelTime;
+
+            currentDistance = distance;
+            currentDisplacement = signedDisplacement;
+            currentTime = travelTime;
+            currentSpeed = speed;
+            currentVelocity = velocity;
+
+            if (endPosition < startPosition) {
+                cyclist.classList.add("reverse");
+            } else {
+                cyclist.classList.remove("reverse");
+            }
+
+            const animationTime = distance / ANIMATION_SPEED;
+            cyclist.style.transition = "left " + animationTime + "s linear";
+            cyclist.style.left = positionToPercent(endPosition) + "%";
+
+            currentPosition = endPosition;
+            currentPlaceName = endPlaceName;
+
+            const lastCumulativeTime = graphPoints.length > 0 ? graphPoints[graphPoints.length - 1].time : 0;
+            const lastCumulativeDisplacement = graphPoints.length > 0 ? graphPoints[graphPoints.length - 1].displacement : 0;
+
+            graphPoints.push({
+                time: lastCumulativeTime + travelTime,
+                displacement: lastCumulativeDisplacement + signedDisplacement
+            });
+
+            updateData();
+            drawGraph();
+
+            setTimeout(function() {
+                moving = false;
+            }, animationTime * 1000 + 100);
+        }
+
+        /* =====================================================
+           EVENT LISTENERS
+           ===================================================== */
+        places.forEach(function(place) {
+            place.element.addEventListener("click", function(event) {
+                event.preventDefault();
+                goToPlace(place);
+            });
+        });
+
+        resetButton.addEventListener("click", function() {
+            moving = false;
+            currentPosition = 0;
+            currentPlaceName = "Nhà";
+            currentDistance = 0;
+            currentDisplacement = 0;
+            currentTime = 0;
+            currentSpeed = 0;
+            currentVelocity = 0;
+
+            routeText.textContent = "Di chuyển từ Nhà → Nhà";
+            cyclist.classList.remove("reverse");
+            cyclist.style.transition = "left 0.4s linear";
+            cyclist.style.left = "0%";
+
+            graphPoints = [
+                {
+                    time: 0,
+                    displacement: 0
+                }
+            ];
+
+            updateData();
+            drawGraph();
+        });
+
+        /* =====================================================
+           KHỞI ĐỘNG
+           ===================================================== */
+        updateData();
+        drawGraph();
+    </script>
+
+</body></html>
